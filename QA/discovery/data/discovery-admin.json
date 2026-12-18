@@ -1,0 +1,115 @@
+{
+  "role": "ADMIN",
+  "discoveryBasis": "Static inspection of routes/web.php, middleware, controllers, Blade views, migrations and Laravel feature tests; browser role checks were attempted where safe.",
+  "evidenceStatus": {
+    "sourceCode": "Code-inspected",
+    "browserObserved": false,
+    "screenshots": [],
+    "browserTestExecution": "Admin/customer route smoke cases were BLOCKED because local QA credentials were unavailable. No authenticated admin pages were observed."
+  },
+  "access": "auth + role:owner,operator,admin for workspace; each endpoint applies additional role middleware as listed below.",
+  "pages": [
+    {
+      "pageId": "P10",
+      "name": "Dashboard",
+      "route": "/ruang-kerja",
+      "roles": ["owner", "operator", "admin"],
+      "features": ["F07"],
+      "evidenceStatus": "Guest redirect to login passed; authenticated dashboard was not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P11",
+      "name": "Reservasi",
+      "route": "/ruang-kerja/reservasi",
+      "roles": ["operator", "admin"],
+      "features": ["F08"],
+      "evidenceStatus": "Laravel feature tests exist; browser not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P12",
+      "name": "Pesanan",
+      "route": "/ruang-kerja/pesanan",
+      "roles": ["operator", "admin"],
+      "features": ["F09"],
+      "adminOnlyActions": ["GET /ruang-kerja/pesanan/arsip/unduh"],
+      "evidenceStatus": "Laravel feature tests exist; browser not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P13",
+      "name": "Menu",
+      "route": "/ruang-kerja/menu",
+      "roles": ["operator", "admin"],
+      "features": ["F10"],
+      "evidenceStatus": "Laravel feature tests exist; browser not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P14",
+      "name": "Inventori",
+      "route": "/ruang-kerja/bahan-baku",
+      "readRoles": ["owner", "admin"],
+      "writeRoles": ["admin"],
+      "features": ["F11"],
+      "evidenceStatus": "Laravel feature tests exist; browser not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P15",
+      "name": "Manajemen akun dan pemulihan",
+      "route": "/ruang-kerja/akun",
+      "roles": ["admin"],
+      "features": ["F12"],
+      "evidenceStatus": "Laravel feature tests exist; browser not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P16",
+      "name": "Absensi",
+      "route": "/ruang-kerja/absensi",
+      "viewRoles": ["owner", "operator", "admin"],
+      "writeRoles": ["admin"],
+      "features": ["F13"],
+      "evidenceStatus": "Laravel feature tests exist; browser not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P17",
+      "name": "Laporan",
+      "route": "/ruang-kerja/laporan",
+      "roles": ["owner", "admin"],
+      "features": ["F14"],
+      "evidenceStatus": "Laravel feature tests exist; browser not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P18",
+      "name": "Laporan debit-kredit",
+      "route": "/ruang-kerja/laporan/debit-kredit",
+      "roles": ["owner", "admin"],
+      "features": ["F14"],
+      "evidenceStatus": "Laravel feature tests exist; browser not tested.",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P19",
+      "name": "Pengumuman suara",
+      "route": "/ruang-kerja/pengumuman-suara",
+      "roles": ["operator", "admin"],
+      "features": ["F15"],
+      "evidenceStatus": "Laravel feature tests exist; browser/audio hardware not tested.",
+      "screenshotReference": null
+    }
+  ],
+  "businessRules": [
+    "Minimal satu admin aktif harus tetap ada.",
+    "Admin tidak dapat mengubah role atau menghapus akun sendiri.",
+    "Operator dengan riwayat employment/attendance/disciplinary action tidak dapat dihapus; gunakan alur dismiss/rehire.",
+    "Aksi tambah/ubah inventory dan stock movement memerlukan admin; owner hanya dapat membaca inventory.",
+    "Operator dapat membaca halaman absensi, tetapi mutasi absensi/sanksi khusus admin.",
+    "Ekspor arsip pesanan hanya admin; layar/receipt/status untuk operator dan admin.",
+    "Menu dapat dikelola operator/admin; pembuatan menu membutuhkan owner record."
+  ]
+}

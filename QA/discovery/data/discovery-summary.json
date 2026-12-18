@@ -1,0 +1,97 @@
+{
+  "project": "Toko Kerabat",
+  "baselineDate": "2026-12-08",
+  "discoveryMethod": "Static source review and Laravel Artisan inspection plus desktop Chromium smoke tests; full browser crawler not run.",
+  "sourceEvidence": {
+    "routes": "routes/web.php",
+    "controllers": "app/Http/Controllers/",
+    "middleware": "app/Http/Middleware/EnsureUserHasRole.php",
+    "views": "resources/views/",
+    "schema": "database/migrations/",
+    "automatedTests": "tests/Feature/ and tests/Unit/"
+  },
+  "runtime": {
+    "php": "8.5.10",
+    "laravel": "13.33.0",
+    "webRoutes": 71,
+    "phpunitResult": {
+      "status": "PASS",
+      "tests": 151,
+      "assertions": 967,
+      "environment": "PHPUnit configuration: SQLite in-memory, cache/session array, mailer array"
+    },
+    "browserResult": "PARTIAL PASS: 9 passed, 0 failed, 2 blocked (customer/admin credentials unavailable); 9 desktop screenshots; 0 console errors and 0 failed requests. One low-severity visual overlap was confirmed at checkout."
+  },
+  "evidencePolicy": {
+    "sourceInspected": "Code-inspected",
+    "unitOrFeatureSuite": "Laravel-tested",
+    "realBrowser": "Browser-observed only with a real run and a corresponding evidence file",
+    "screenshots": [
+      "QA/screenshots/TC000_PUBLIC_ENVIRONMENT_STEP01_PASS.png",
+      "QA/screenshots/TC001_PUBLIC_LIHAT_MENU_STEP01_PASS.png",
+      "QA/screenshots/TC002_PUBLIC_FILTER_MENU_STEP01_PASS.png",
+      "QA/screenshots/TC003_PUBLIC_RESERVASI_STEP01_PASS.png",
+      "QA/screenshots/TC004_PUBLIC_TAS_PESANAN_STEP01_PASS.png",
+      "QA/screenshots/TC005_PUBLIC_LOGIN_STEP01_PASS.png",
+      "QA/screenshots/TC006_PUBLIC_REGISTRASI_CUSTOMER_STEP01_PASS.png",
+      "QA/screenshots/TC007_PUBLIC_PEMULIHAN_PASSWORD_STEP01_PASS.png",
+      "QA/screenshots/TC008_PUBLIC_AKSES_RUANG_KERJA_STEP01_PASS.png"
+    ],
+    "oldScreenshotReferences": "Old nonexistent references removed; current files are actual browser captures mapped to test cases."
+  },
+  "roles": [
+    {
+      "role": "guest",
+      "description": "Public visitor",
+      "access": ["GET /", "POST /reservasi", "POST /pesanan", "public voice state/audio", "guest auth and recovery routes"]
+    },
+    {
+      "role": "customer",
+      "access": ["Public storefront", "Customer order history", "Profile routes"]
+    },
+    {
+      "role": "operator",
+      "access": ["Workspace dashboard", "Reservations", "Orders", "Menu", "Voice announcements", "Attendance read view", "Own profile"]
+    },
+    {
+      "role": "owner",
+      "access": ["Workspace dashboard", "Reports", "Inventory read view", "Attendance read view", "Own profile"]
+    },
+    {
+      "role": "admin",
+      "access": ["All applicable workspace routes plus admin-only account, inventory write, attendance write and exports"]
+    }
+  ],
+  "modules": [
+    {"moduleId": "M01", "name": "Storefront and menu discovery", "routes": ["GET /"], "actors": ["guest", "customer"]},
+    {"moduleId": "M02", "name": "Reservation", "routes": ["POST /reservasi", "GET /ruang-kerja/reservasi", "PATCH /ruang-kerja/reservasi/{reservasi}/status", "DELETE /ruang-kerja/reservasi/{reservasi}"], "actors": ["guest", "customer", "operator", "admin"]},
+    {"moduleId": "M03", "name": "Customer ordering and order history", "routes": ["POST /pesanan", "GET /akun/pesanan"], "actors": ["guest", "customer"]},
+    {"moduleId": "M04", "name": "Authentication and password recovery", "routes": ["/masuk", "/daftar", "/keluar", "/lupa-kata-sandi", "/reset-kata-sandi/{token}"], "actors": ["guest", "customer", "operator", "owner", "admin"]},
+    {"moduleId": "M05", "name": "Workspace and dashboard", "routes": ["GET /ruang-kerja"], "actors": ["operator", "owner", "admin"]},
+    {"moduleId": "M06", "name": "Order operations and archive", "routes": ["/ruang-kerja/pesanan"], "actors": ["operator", "admin"]},
+    {"moduleId": "M07", "name": "Menu management", "routes": ["/ruang-kerja/menu"], "actors": ["operator", "admin"]},
+    {"moduleId": "M08", "name": "Inventory, stock movements and expenses", "routes": ["/ruang-kerja/bahan-baku", "/ruang-kerja/mutasi-stok", "/ruang-kerja/pengeluaran"], "actors": ["owner", "admin"]},
+    {"moduleId": "M09", "name": "Accounts, roles and employment", "routes": ["/ruang-kerja/akun"], "actors": ["admin"]},
+    {"moduleId": "M10", "name": "Attendance and disciplinary actions", "routes": ["/ruang-kerja/absensi"], "actors": ["operator", "owner", "admin"]},
+    {"moduleId": "M11", "name": "Financial reporting", "routes": ["/ruang-kerja/laporan"], "actors": ["owner", "admin"]},
+    {"moduleId": "M12", "name": "Voice announcements", "routes": ["/pengumuman-suara/aktif", "/ruang-kerja/pengumuman-suara"], "actors": ["guest", "operator", "admin"]},
+    {"moduleId": "M13", "name": "User profile", "routes": ["/profil"], "actors": ["customer", "operator", "owner", "admin"]}
+  ],
+  "importantRules": [
+    "Reservation date is today or later in Asia/Jakarta; party size is 1-99.",
+    "An order requires 1-20 distinct available menu IDs; quantity per item is 1-50.",
+    "Registration/reset passwords require at least 10 characters with letters and numbers.",
+    "Customer/operator/owner recovery requests require administrator approval; administrator reset follows a separate token flow.",
+    "At least one active administrator must remain.",
+    "Operator accounts with employment or attendance history cannot be deleted.",
+    "Only administrators can write inventory, stock movements, attendance, and related administrative records.",
+    "A completed order status can only be changed by an administrator."
+  ],
+  "limitations": [
+    "A full browser crawler and authenticated customer/operator/owner/admin role journeys have not run.",
+    "Reservation and order POST requests, registration submission and checkout were not triggered by browser tests.",
+    "Mailer, CSV content, profile upload, microphone/audio, mobile responsiveness and accessibility are not verified in this baseline.",
+    "APP-BUG-01: the baseline toast overlap was fixed; the TC004 regression assertion passed on retest.",
+    "No payment gateway route was identified in the inspected web routes; this does not establish that no external payment service exists elsewhere."
+  ]
+}

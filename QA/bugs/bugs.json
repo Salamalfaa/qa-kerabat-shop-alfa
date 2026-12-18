@@ -1,0 +1,47 @@
+{
+  "project": "Toko Kerabat",
+  "generatedAt": "2026-12-08",
+  "totalBugs": 1,
+  "bugs": [
+    {
+      "id": "APP-BUG-01",
+      "featureId": "F03",
+      "testCaseId": "TC004",
+      "title": "Toast penambahan menu menutupi tombol checkout pada drawer keranjang",
+      "type": "Usability / visual overlap",
+      "severity": "low",
+      "priority": "P3",
+      "status": "verified",
+      "environment": "Local app, Chromium desktop, viewport 1366x768",
+      "stepsToReproduce": [
+        "Buka storefront.",
+        "Tambahkan satu menu ke tas pesanan.",
+        "Buka drawer tas pesanan saat toast sukses masih terlihat."
+      ],
+      "expectedResult": "Toast tidak menutupi label atau area visual tombol Kirim pesanan pada drawer.",
+      "actualResult": "Toast fixed di kanan bawah bertumpang-tindih dengan sebagian visual tombol Kirim pesanan sekitar 3 detik. CSS toast memakai pointer-events:none sehingga klik masih dapat diteruskan.",
+      "evidence": [
+        "QA/screenshots/TC004_PUBLIC_TAS_PESANAN_STEP01_PASS.png"
+      ],
+      "preFixEvidence": "archive/2026-12-08T10-21-41/screenshots/TC004_PUBLIC_TAS_PESANAN_STEP01_PASS.png",
+      "resolution": "Toast disembunyikan secara visual hanya saat drawer keranjang terbuka menggunakan selector sibling CSS; live region tetap tersedia. TC004 menegaskan opacity toast menjadi 0 setelah drawer dibuka.",
+      "verifiedAt": "2026-12-08",
+      "notes": "Sebelum perbaikan, temuan terkonfirmasi pada screenshot TC004 dan inspeksi browser. Sesudah perbaikan, TC004 lulus dengan assertion regresi; screenshot pre-fix dipertahankan di archive/2026-12-08T10-21-41. Transaksi tidak dikirim."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 1,
+    "open": 0,
+    "inProgress": 0,
+    "fixed": 0,
+    "retest": 0,
+    "verified": 1,
+    "reopened": 0,
+    "deferred": 0,
+    "rejected": 0
+  },
+  "notes": "Run ulang setelah perbaikan: PHPUnit 151/151 lulus dengan 967 assertion. Smoke test desktop Chromium: 9 PASS, 0 FAIL, 2 BLOCKED karena akun customer/admin QA tidak tersedia; sembilan screenshot aktual tersimpan. APP-BUG-01 berstatus verified setelah assertion TC004 lulus. Transaksi, perjalanan role, mobile, dan layanan eksternal belum diuji."
+}

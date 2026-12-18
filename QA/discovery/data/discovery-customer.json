@@ -1,0 +1,136 @@
+{
+  "role": "CUSTOMER",
+  "discoveryBasis": "Static source inspection plus desktop Chromium smoke tests for public customer-facing pages.",
+  "evidenceStatus": {
+    "sourceCode": "Code-inspected",
+    "browserObserved": true,
+    "screenshots": [
+      "../../screenshots/TC001_PUBLIC_LIHAT_MENU_STEP01_PASS.png",
+      "../../screenshots/TC002_PUBLIC_FILTER_MENU_STEP01_PASS.png",
+      "../../screenshots/TC003_PUBLIC_RESERVASI_STEP01_PASS.png",
+      "../../screenshots/TC004_PUBLIC_TAS_PESANAN_STEP01_PASS.png",
+      "../../screenshots/TC005_PUBLIC_LOGIN_STEP01_PASS.png",
+      "../../screenshots/TC006_PUBLIC_REGISTRASI_CUSTOMER_STEP01_PASS.png",
+      "../../screenshots/TC007_PUBLIC_PEMULIHAN_PASSWORD_STEP01_PASS.png"
+    ],
+    "browserTestExecution": "Partial desktop smoke: 9 PASS, 0 FAIL, 2 BLOCKED. Customer authenticated history/profile and form submissions were not tested."
+  },
+  "roleModel": {
+    "authenticatedRole": "customer",
+    "authenticationRequiredForStorefront": false,
+    "guestCanSubmitReservation": true,
+    "guestCanSubmitOrder": true,
+    "customerAccountPageRequiresAuthentication": true
+  },
+  "pages": [
+    {
+      "pageId": "P01",
+      "name": "Storefront",
+      "route": "/",
+      "view": "resources/views/welcome.blade.php",
+      "features": ["F01", "F02", "F03"],
+      "evidenceStatus": "Browser-observed: menu/filter assertions passed.",
+      "screenshotReference": "../../screenshots/TC001_PUBLIC_LIHAT_MENU_STEP01_PASS.png"
+    },
+    {
+      "pageId": "P02",
+      "name": "Login",
+      "route": "/masuk",
+      "view": "resources/views/auth/form.blade.php",
+      "features": ["F04"],
+      "evidenceStatus": "Browser-observed: login form GET assertions passed; login not submitted.",
+      "screenshotReference": "../../screenshots/TC005_PUBLIC_LOGIN_STEP01_PASS.png"
+    },
+    {
+      "pageId": "P03",
+      "name": "Registrasi customer",
+      "route": "/daftar",
+      "view": "resources/views/auth/form.blade.php",
+      "features": ["F04"],
+      "evidenceStatus": "Browser-observed: registration form GET assertions passed; registration not submitted.",
+      "screenshotReference": "../../screenshots/TC006_PUBLIC_REGISTRASI_CUSTOMER_STEP01_PASS.png"
+    },
+    {
+      "pageId": "P04",
+      "name": "Pemulihan kata sandi",
+      "route": "/lupa-kata-sandi",
+      "view": "resources/views/auth/forgot-password.blade.php",
+      "features": ["F05"],
+      "evidenceStatus": "Browser-observed: recovery form GET assertions passed; no request/email sent.",
+      "screenshotReference": "../../screenshots/TC007_PUBLIC_PEMULIHAN_PASSWORD_STEP01_PASS.png"
+    },
+    {
+      "pageId": "P05",
+      "name": "Riwayat pesanan customer",
+      "route": "/akun/pesanan",
+      "view": "resources/views/account/orders/index.blade.php",
+      "features": ["F06"],
+      "access": "auth + role:customer",
+      "evidenceStatus": "Code-inspected",
+      "screenshotReference": null
+    },
+    {
+      "pageId": "P06",
+      "name": "Profil akun",
+      "route": "/profil",
+      "features": ["F16"],
+      "access": "auth + role:customer,operator,owner,admin",
+      "evidenceStatus": "Code-inspected",
+      "screenshotReference": null
+    }
+  ],
+  "features": [
+    {
+      "featureId": "F01",
+      "name": "Lihat dan filter menu",
+      "route": "GET /",
+      "rules": ["Hanya menu tersedia yang ditampilkan pada storefront."],
+      "evidenceStatus": "Browser-observed: menu/filter behavior passed."
+    },
+    {
+      "featureId": "F02",
+      "name": "Ajukan reservasi",
+      "route": "POST /reservasi",
+      "rules": ["nama wajib; no_telepon wajib; tanggal hari ini atau berikutnya (Asia/Jakarta); jumlah_orang 1-99; waktu H:i; email opsional; catatan maksimal 1000 karakter."],
+      "sideEffect": "Membuat/memperbarui customer dan membuat reservasi.",
+      "evidenceStatus": "Browser-observed: input bounds checked; POST not submitted."
+    },
+    {
+      "featureId": "F03",
+      "name": "Kirim pesanan",
+      "route": "POST /pesanan",
+      "rules": ["1-20 item; menu tersedia; ID menu unik; quantity 1-50."],
+      "sideEffect": "Membuat order dan detail dalam transaksi database; tidak ditemukan route payment.",
+      "evidenceStatus": "Browser-observed: cart state updated client-side; order POST not submitted."
+    },
+    {
+      "featureId": "F04",
+      "name": "Login dan registrasi",
+      "routes": ["GET/POST /masuk", "GET/POST /daftar", "POST /keluar"],
+      "rules": ["Email registrasi unik; password minimal 10 karakter dengan huruf dan angka; login mensyaratkan akun aktif."],
+      "evidenceStatus": "Browser-observed: login and registration GET forms checked; no credentials submitted."
+    },
+    {
+      "featureId": "F05",
+      "name": "Pemulihan dan reset password",
+      "routes": ["GET/POST /lupa-kata-sandi", "GET /lupa-kata-sandi/status", "GET /reset-kata-sandi/{token}", "POST /reset-kata-sandi"],
+      "rules": ["Permintaan customer memerlukan approval admin; reset memvalidasi token dan password."],
+      "limitation": "Pengiriman email tergantung mailer; tidak mengklaim terkirim tanpa konfigurasi dan test mail.",
+      "evidenceStatus": "Browser-observed: recovery GET form checked; approval, token and email delivery not tested."
+    },
+    {
+      "featureId": "F06",
+      "name": "Lihat riwayat pesanan",
+      "route": "GET /akun/pesanan",
+      "access": "auth + role:customer",
+      "evidenceStatus": "Code-inspected; browser not tested."
+    },
+    {
+      "featureId": "F16",
+      "name": "Kelola profil akun",
+      "routes": ["GET/PATCH /profil", "PATCH /profil/kata-sandi", "DELETE /profil/foto"],
+      "access": "auth + role:customer,operator,owner,admin",
+      "evidenceStatus": "Laravel feature tests exist; browser not tested."
+    }
+  ]
+}
